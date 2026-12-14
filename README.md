@@ -54,7 +54,7 @@ Capaian % = akurasi kami ÷ akurasi paper × 100. Batas nilai penuh tugas besar 
 Catatan tambahan:
 - Error terbaik selama pelatihan 8,18%. Angka ini hanya sebagai informasi dan tidak dipakai sebagai hasil, karena memilih epoch berdasarkan test set sama dengan memakai test set untuk seleksi model.
 - Waktu pelatihan 15,2 menit di Colab T4.
-- Hasil berasal dari satu seed. Seed 123 dan 2024 akan ditambahkan untuk melaporkan mean ± std.
+- Hasil berasal dari satu seed (42); variasi antar-run belum diukur.
 
 ![Kurva train dan test error ResNet-20](results/resnet20/curve.png)
 
@@ -64,11 +64,26 @@ File lengkap ada di [`results/resnet20/`](results/resnet20/): `log.csv` (metrik 
 
 ## Eksperimen tambahan
 
-| Eksperimen | Deskripsi | Status |
+Semua run memakai setting yang sama dengan reproduksi utama (64.000 iterasi, seed 42).
+
+| Model | Galat latih akhir | Galat uji akhir | Galat paper | Capaian % | Waktu (menit) |
+|---|---:|---:|---:|---:|---:|
+| ResNet-20 | 0,76% | 8,31% | 8,75% | 100,48% | 15,2 |
+| **ResNet-32** | 0,22% | **7,58%** | 7,51% | 99,92% | 23,3 |
+| ResNet-56 | 0,19% | 7,75% | 6,97% | 99,16% | 38,8 |
+| Plain-20 | 1,23% | 9,33% | – | – | 13,9 |
+| Plain-56 | 4,03% | 12,46% | – | – | 36,4 |
+| ResNet-20 tanpa augmentasi | 0,00% | 15,91% | – | – | 15,0 |
+
+| Eksperimen | Jenis | Temuan |
 |---|---|---|
-| E1 Plain vs ResNet | Plain-20 dan Plain-56 dibandingkan dengan ResNet pada kedalaman sama, untuk menguji masalah degradation | TBD |
-| E2 Variasi kedalaman | ResNet-20, 32, dan 56, dibandingkan dengan Table 6 | TBD |
-| E3 Tanpa augmentasi | ResNet-20 dengan dan tanpa augmentasi data | TBD |
+| **E1** Plain vs ResNet | Analisis | Plain-56 lebih buruk dari Plain-20, termasuk galat latihnya (4,03% vs 1,23%), jadi terjadi degradasi akibat sulitnya optimasi, bukan overfitting. Dengan shortcut, ResNet-56 justru lebih baik dari ResNet-20; pada 56 lapis shortcut menurunkan galat uji 4,71 poin. |
+| **E2** Variasi kedalaman | Peningkatan kinerja | ResNet-32 menurunkan galat uji dari 8,31% ke 7,58%. ResNet-32 dan ResNet-56 belum dapat dibedakan dengan satu seed (setelah iterasi 48.000 galat ujinya berkisar 7,37–7,62% dan 7,49–7,88%). |
+| **E3** Tanpa augmentasi | Ablasi | Galat latih turun ke 0%, tetapi galat uji naik ke 15,91% (+7,60 poin): model overfitting. |
+
+![Plain vs ResNet](results/figures/e1_plain_vs_resnet.png)
+
+Grafik lain: [variasi kedalaman](results/figures/e2_kedalaman.png), [dengan/tanpa augmentasi](results/figures/e3_augmentasi.png). Ringkasan semua run ada di [`results/summary.csv`](results/summary.csv), dan log tiap run di `results/<nama_run>/`. Eksperimen dijalankan dengan [`notebooks/ResNet_CIFAR10_Eksperimen_KelompokSKS.ipynb`](notebooks/ResNet_CIFAR10_Eksperimen_KelompokSKS.ipynb) (sel 11 dan 12).
 
 ## Cara menjalankan
 
@@ -84,8 +99,8 @@ Hasil di tabel **Hasil** diperoleh dari notebook [`notebooks/ResNet_CIFAR10_Repr
 ### Script `train.py` di Colab
 
 ```python
-!git clone https://github.com/gusti06/resnet-cifar10-reproduction.git
-%cd resnet-cifar10-reproduction
+!git clone https://github.com/gusti06/resnet-cifar10-reproduction-TUBES-DL.git
+%cd resnet-cifar10-reproduction-TUBES-DL
 !pip install -r requirements.txt
 !python train.py --depth 20 --amp --out results/resnet20
 ```
@@ -93,8 +108,8 @@ Hasil di tabel **Hasil** diperoleh dari notebook [`notebooks/ResNet_CIFAR10_Repr
 ### Script `train.py` di komputer lokal
 
 ```bash
-git clone https://github.com/gusti06/resnet-cifar10-reproduction.git
-cd resnet-cifar10-reproduction
+git clone https://github.com/gusti06/resnet-cifar10-reproduction-TUBES-DL.git
+cd resnet-cifar10-reproduction-TUBES-DL
 pip install -r requirements.txt
 python train.py --depth 20 --out results/resnet20
 ```
@@ -114,7 +129,7 @@ Gunakan `python train.py --help` untuk melihat semua opsi. Pelatihan otomatis me
 - **Perangkat:** satu GPU T4, sedangkan paper memakai dua GPU. Batch size tetap 128.
 - **Presisi:** mixed precision (AMP) agar pelatihan lebih cepat; paper memakai FP32.
 - **Augmentasi di notebook** dijalankan di GPU. Operasinya sama (padding 4, random crop, flip), hanya tempat eksekusinya yang berbeda.
-- **Jumlah run:** paper tidak menyebut jumlah run untuk ResNet-20; kami melaporkan seed 42 dan akan menambah seed lain.
+- **Jumlah run:** setiap konfigurasi dijalankan satu kali (seed 42).
 
 Perbedaan ini tidak mengubah arsitektur maupun hyperparameter. Hasil kami (8,31%) berada dalam selisih 0,44 poin dari paper.
 
@@ -125,15 +140,26 @@ Perbedaan ini tidak mengubah arsitektur maupun hyperparameter. Hasil kami (8,31%
 ├── models/
 │   ├── __init__.py
 │   └── resnet.py              # ResNet dan plain network CIFAR (6n+2)
+├── laporan/
+│   └── Laporan_TubesDL_KelompokSKS_IEEE.pdf
 ├── notebooks/
-│   └── ResNet_CIFAR10_Reproduksi_full.ipynb   # notebook Colab, hasil run penuh
+│   ├── ResNet_CIFAR10_Reproduksi_full.ipynb        # reproduksi ResNet-20
+│   └── ResNet_CIFAR10_Eksperimen_KelompokSKS.ipynb # eksperimen E1–E3
 ├── results/
 │   ├── README.md
-│   └── resnet20/              # log.csv, config.json, curve.png
+│   ├── summary.csv            # ringkasan semua run
+│   ├── figures/               # grafik E1–E3 dan diagram blok
+│   ├── resnet20/  resnet32/  resnet56/
+│   ├── plain20/  plain56/  resnet20_noaug/   # log.csv, config.json, curve.png
 ├── PAPER_TO_CODE.md           # pemetaan bagian paper ke kode
 ├── requirements.txt
 └── train.py                   # script pelatihan (command line)
 ```
+
+## Tautan
+
+- Laporan (format IEEE): `laporan/Laporan_TubesDL_KelompokSKS_IEEE.pdf`
+- Video presentasi YouTube: [isi tautan YouTube]
 
 ## Referensi
 

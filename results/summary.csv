@@ -1,0 +1,7 @@
+run,model,augment,seed,selesai,epoch,train_err_akhir_%,test_err_akhir_%,test_acc_%,waktu_menit,paper_err_%,capaian_%
+resnet20_aug_s42_penuh,ResNet-20,True,42,True,164,0.76,8.31,91.69,15.2,8.75,100.48
+plain20_aug_s42_penuh,Plain-20,True,42,True,164,1.23,9.33,90.67,13.9,,
+plain56_aug_s42_penuh,Plain-56,True,42,True,164,4.03,12.46,87.54,36.4,,
+resnet56_aug_s42_penuh,ResNet-56,True,42,True,164,0.19,7.75,92.25,38.8,6.97,99.16
+resnet32_aug_s42_penuh,ResNet-32,True,42,True,164,0.22,7.58,92.42,23.3,7.51,99.92
+resnet20_noaug_s42_penuh,ResNet-20,False,42,True,164,0.0,15.91,84.09,15.0,,
