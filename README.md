@@ -142,6 +142,7 @@ Perbedaan ini tidak mengubah arsitektur maupun hyperparameter. Hasil kami (8,31%
 │   └── resnet.py              # ResNet dan plain network CIFAR (6n+2)
 ├── laporan/
 │   └── Laporan_TubesDL_KelompokSKS_IEEE.pdf
+├── Slide-DL-RB-Kelompok SKS.pdf
 ├── notebooks/
 │   ├── ResNet_CIFAR10_Reproduksi_full.ipynb        # reproduksi ResNet-20
 │   └── ResNet_CIFAR10_Eksperimen_KelompokSKS.ipynb # eksperimen E1–E3
@@ -159,7 +160,8 @@ Perbedaan ini tidak mengubah arsitektur maupun hyperparameter. Hasil kami (8,31%
 ## Tautan
 
 - Laporan (format IEEE): `laporan/Laporan_TubesDL_KelompokSKS_IEEE.pdf`
-- Video presentasi YouTube: [isi tautan YouTube]
+- Slide presentasi: [Slide-DL-RB-Kelompok SKS.pdf](Slide-DL-RB-Kelompok%20SKS.pdf)
+- Video presentasi YouTube: https://youtu.be/5gszLrT7X6Y
 
 ## Referensi
 
